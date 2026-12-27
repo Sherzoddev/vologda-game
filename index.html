@@ -60,5 +60,17 @@ body.touch #house,body.touch #area,body.touch #sights,body.touch #hint{display:n
 <button class="go" id="play" disabled>Играть</button> <span id="load">Загружаю город…</span>
 <p class="tkeys" style="margin-top:18px">Круг слева — идти и рулить, до края — бег. Кнопки справа — газ, тормоз, войти. Ведите пальцем по экрану, чтобы смотреть вокруг. Кнопка «Весь экран» раскрывает игру, «Ещё» — карта, гараж, заказ и вид.</p><div class="keys"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> движение</span><span>Мышь — обзор, колесо — дальность</span><span><kbd>Shift</kbd> бег</span><span><kbd>Пробел</kbd> прыжок / ручник</span><span><kbd>E</kbd> сесть / выйти, говорить с людьми</span><span><kbd>U</kbd> голоса вкл / выкл</span><span><kbd>G</kbd> вызвать любой транспорт</span><span><kbd>M</kbd> карта, улицы, адреса</span><span><kbd>J</kbd> взять / отменить заказ</span><span><kbd>O</kbd> штрафы с камер</span><span><kbd>C</kbd> вид из салона, <kbd>Y</kbd> YouTube в машине</span><span><kbd>Q</kbd> <kbd>R</kbd> поворотники, <kbd>Z</kbd> аварийка</span><span><kbd>H</kbd> сигнал, <kbd>K</kbd> радио</span><span><kbd>N</kbd> зима / лето, <kbd>P</kbd> осадки</span><span><kbd>T</kbd> +3 часа, <kbd>X</kbd> вернуть на дорогу</span></div>
 <div class="src">Карта: © участники <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, лицензия ODbL. Вид фасадов и часть высот домов условные. Люди: Microsoft Rocketbox, лицензия MIT.</div></div></div>
-<script src="vologda-data.js"></script><script src="vologda-places.js"></script><script src="vologda-models.js"></script><script src="vologda-photo.js"></script><script src="vologda-people.js"></script><script src="game.js"></script>
+<script>
+// загрузка файлов игры: сколько уже скачано и повтор, если связь оборвалась
+(() => {
+  const F = { 'vologda-data.js': 13, 'vologda-places.js': 1, 'vologda-models.js': 15, 'vologda-photo.js': 28, 'vologda-people.js': 39 }, L = document.getElementById('load'); let done = 0;
+  const say = t => { if (L) L.textContent = t; }, one = (f, n = 0) => new Promise((ok, no) => {
+    const e = document.createElement('script'); e.async = true; e.src = f + (n ? '?' + n : '');
+    e.onload = () => { done += F[f] || 0; if (F[f]) say('Загружаю город… ' + done + '%'); ok(); };
+    e.onerror = () => { e.remove(); if (n >= 5) return no(); say('Связь прерывается, пробую ещё раз… ' + done + '%'); setTimeout(() => one(f, n + 1).then(ok, no), 1000 * (n + 1)); };
+    document.body.append(e);
+  });
+  Promise.all(Object.keys(F).map(f => one(f))).then(() => one('game.js')).then(() => say('')).catch(() => say('Не удалось загрузить игру. Проверьте интернет и обновите страницу.'));
+})();
+</script>
 </body></html>
